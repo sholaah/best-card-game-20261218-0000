@@ -309,7 +309,9 @@ function drawDuel() {
   if (ui.shake > 0.2) {
     ctx.translate((Math.random() - 0.5) * ui.shake, (Math.random() - 0.5) * ui.shake);
   }
-  drawKelirStage(ctx, { time: ui.time, lampLevel: ui.lampLevel });
+  // The lamp hangs right of the rival's hand backs, enlarged, so the
+  // light source reads instead of hiding behind the cards.
+  drawKelirStage(ctx, { time: ui.time, lampLevel: ui.lampLevel, lampX: 858, lampScale: 1.32 });
   drawRivalPortrait(ctx, rival, 252, 414, 452, { mood: ui.rivalMood, alpha: 0.9 });
   drawPlayerSilhouette(ctx, PLAYER, 1138, 548, 208);
 
@@ -332,20 +334,10 @@ function drawDuel() {
   drawPileBadge(ctx, 110, 500, 'YOUR DECK', state.sides.player.deck.length);
   drawPileBadge(ctx, 110, 556, 'DISCARD', state.sides.player.discard.length);
 
-  // Message / selection preview line.
+  // Message line. The selection preview equation lives inside the
+  // ANSWER button (below), not stacked here under the twist banner.
   const selected = selectedCards();
-  if (selected.length && actor === 'player') {
-    const threat = playThreat(selected, playContext(state, 'player'));
-    const defending = state.phase === 'defend';
-    const incoming = defending ? state.pendingAttack.threat.total : 0;
-    const verdict = defending
-      ? threat.total >= incoming ? `✓ BLOCKS ${incoming}` : `✗ SHORT BY ${incoming - threat.total}`
-      : 'YOUR ATTACK';
-    drawClashEquation(ctx, 640, 202, threat, {
-      label: verdict,
-      good: defending ? threat.total >= incoming : null,
-    });
-  } else if (ui.message) {
+  if (!selected.length && ui.message) {
     drawChip(ctx, 640, 202, ui.message, { font: 'italic 700 17.5px Georgia, serif' });
   }
 
@@ -389,12 +381,24 @@ function drawDuel() {
 
   ui.buttons = [];
   if (selected.length && actor === 'player' && !ui.busy) {
+    // The button carries the whole decision: total, the figure + shadow
+    // arithmetic behind it, and the verdict against the incoming attack.
     const threat = playThreat(selected, playContext(state, 'player'));
-    const label = state.phase === 'defend' ? `ANSWER — ${threat.total}` : `ATTACK — ${threat.total}`;
-    ui.buttons.push(drawButton(ctx, 'play-selected', 996, 576, 232, 62, label, { primary: true, sub: 'figure + shadow' }));
+    const defending = state.phase === 'defend';
+    const incoming = defending ? state.pendingAttack.threat.total : 0;
+    const parts = [`${threat.figureValue}`, `+ SHADOW ${threat.shadow}`];
+    if (threat.pairBonus) parts.push(`+ SETIA ${threat.pairBonus}`);
+    if (threat.chainBonus) parts.push(`+ CHAIN ${threat.chainBonus}`);
+    const verdict = defending
+      ? threat.total >= incoming ? `✓ BLOCKS ${incoming}` : `✗ SHORT BY ${incoming - threat.total}`
+      : 'THEY MUST BEAT BOTH';
+    const label = defending ? `ANSWER — ${threat.total}` : `ATTACK — ${threat.total}`;
+    ui.buttons.push(drawButton(ctx, 'play-selected', 920, 548, 308, 88, label, {
+      primary: true, detail: parts.join(' '), sub: verdict,
+    }));
   }
-  drawChip(ctx, 640, 772, `720 CARDS · 12 RIVAL DALANGS · 17 FEATS · ROUND ${state.round} · PAIR SAME SUIT, ENTER TO PLAY`, {
-    font: '700 13.5px Georgia, serif',
+  drawChip(ctx, 640, 772, `720 CARDS · 12 RIVAL DALANGS · 4 SUITS · 6 TRAITS · 17 FEATS · ROUND ${state.round}`, {
+    font: '900 15.5px Georgia, serif',
   });
   drawPopups(ctx, ui.popups);
   ctx.restore();

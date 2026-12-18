@@ -11,8 +11,10 @@ import { RIVALS, PLAYER, PERSONALITIES } from './rivals.js';
 import { makeCard } from './card-pool.js';
 import { campaignProgress } from './campaign.js';
 
-/** A lacquer-and-gold button; returns its hit rectangle. */
-export function drawButton(ctx, id, x, y, w, h, label, { primary = false, sub = '' } = {}) {
+/** A lacquer-and-gold button; returns its hit rectangle. `detail` adds a
+ *  small equation line between label and sub (the ANSWER button carries
+ *  its own arithmetic, so the cloth top stays uncluttered). */
+export function drawButton(ctx, id, x, y, w, h, label, { primary = false, sub = '', detail = '' } = {}) {
   ctx.save();
   roundedRect(ctx, x, y, w, h, 14);
   const grad = ctx.createLinearGradient(x, y, x, y + h);
@@ -31,12 +33,17 @@ export function drawButton(ctx, id, x, y, w, h, label, { primary = false, sub = 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fdf3d8';
-  ctx.font = `700 ${sub ? 21 : 23}px Georgia, serif`;
-  ctx.fillText(label, x + w / 2, y + (sub ? h / 2 - 13 : h / 2));
+  ctx.font = `700 ${detail ? 24 : sub ? 21 : 23}px Georgia, serif`;
+  ctx.fillText(label, x + w / 2, y + (detail ? 24 : sub ? h / 2 - 13 : h / 2));
+  if (detail) {
+    ctx.fillStyle = '#ffd94d';
+    ctx.font = '900 16.5px Georgia, serif';
+    ctx.fillText(detail, x + w / 2, y + 50);
+  }
   if (sub) {
-    ctx.fillStyle = '#f2d492';
-    ctx.font = 'italic 600 14.5px Georgia, serif';
-    ctx.fillText(sub, x + w / 2, y + h / 2 + 16);
+    ctx.fillStyle = detail ? '#a8e063' : '#f2d492';
+    ctx.font = detail ? '900 15px Georgia, serif' : 'italic 600 14.5px Georgia, serif';
+    ctx.fillText(sub, x + w / 2, y + (detail ? 72 : h / 2 + 16));
   }
   ctx.restore();
   return { id, x, y, w, h };

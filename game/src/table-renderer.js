@@ -30,10 +30,129 @@ function carveRail(ctx, x, y, length, horizontal, color) {
 }
 
 /**
+ * The world painted on the cloth behind the duel: a volcano and village
+ * rooftops on the horizon, banyan trees, puppets hanging at the cloth's
+ * edges and a banana-trunk base with figures stuck in it. Kept in low
+ * brown silhouette so the cards stay the brightest thing on screen.
+ */
+function drawClothBackdrop(ctx, glow) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(34, 30, VIEW_W - 68, VIEW_H - 60);
+  ctx.clip();
+  const far = `rgba(122,66,24,${0.22 * glow + 0.04})`;
+  const near = `rgba(84,42,14,${0.38 * glow + 0.06})`;
+
+  // A great gunungan (tree of life) painted faint at the cloth's centre,
+  // peeking around the clash cards — the stage's sacred backdrop.
+  ctx.fillStyle = `rgba(110,58,18,${0.09 * glow + 0.02})`;
+  for (let i = 0; i < 6; i++) {
+    const ty = 596 - i * 72;
+    const spread = 268 - i * 34;
+    ctx.beginPath();
+    ctx.moveTo(640, ty - 108);
+    ctx.quadraticCurveTo(640 + spread, ty - 30, 640 + spread * 0.74, ty + 18);
+    ctx.quadraticCurveTo(640, ty - 22, 640 - spread * 0.74, ty + 18);
+    ctx.quadraticCurveTo(640 - spread, ty - 30, 640, ty - 108);
+    ctx.fill();
+  }
+  ctx.fillRect(634, 196, 12, 404);
+
+  // Distant volcano and ridge, left of centre.
+  ctx.fillStyle = far;
+  ctx.beginPath();
+  ctx.moveTo(34, 612);
+  ctx.quadraticCurveTo(240, 470, 392, 512);
+  ctx.quadraticCurveTo(470, 430, 548, 500);
+  ctx.quadraticCurveTo(760, 452, 980, 540);
+  ctx.quadraticCurveTo(1120, 500, VIEW_W - 34, 580);
+  ctx.lineTo(VIEW_W - 34, 770);
+  ctx.lineTo(34, 770);
+  ctx.closePath();
+  ctx.fill();
+
+  // Village rooftops along the horizon: joglo peaks, varied heights.
+  ctx.fillStyle = near;
+  const roofs = [
+    [60, 618, 118, 44], [196, 634, 92, 34], [330, 610, 132, 50], [500, 638, 96, 32],
+    [640, 620, 120, 42], [796, 636, 92, 34], [922, 612, 128, 48], [1084, 632, 104, 36],
+  ];
+  for (const [rx, ry, rw, rh] of roofs) {
+    ctx.beginPath();
+    ctx.moveTo(rx, ry);
+    ctx.lineTo(rx + rw * 0.22, ry - rh * 0.62);
+    ctx.lineTo(rx + rw * 0.5, ry - rh);
+    ctx.lineTo(rx + rw * 0.78, ry - rh * 0.62);
+    ctx.lineTo(rx + rw, ry);
+    ctx.lineTo(rx + rw * 0.86, 732);
+    ctx.lineTo(rx + rw * 0.14, 732);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // Banyan trees flanking the village: trunk + layered canopy blobs.
+  for (const [tx, ts] of [[150, 1], [1136, 0.85]]) {
+    ctx.beginPath();
+    ctx.moveTo(tx - 7 * ts, 648);
+    ctx.quadraticCurveTo(tx - 3 * ts, 582, tx - 16 * ts, 550);
+    ctx.lineTo(tx - 4 * ts, 546);
+    ctx.quadraticCurveTo(tx, 578, tx + 6 * ts, 546);
+    ctx.lineTo(tx + 18 * ts, 550);
+    ctx.quadraticCurveTo(tx + 5 * ts, 584, tx + 8 * ts, 648);
+    ctx.closePath();
+    ctx.fill();
+    for (const [ox, oy, r] of [[-38, -118, 34], [0, -140, 42], [38, -116, 32], [-16, -96, 28], [20, -94, 26]]) {
+      ctx.beginPath();
+      ctx.ellipse(tx + ox * ts, 648 + oy * ts, r * ts, r * 0.62 * ts, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // Puppets hanging at the cloth's edges, waiting their turn.
+  ctx.globalAlpha = 0.5;
+  for (const [px, flip] of [[74, 1], [1206, -1]]) {
+    ctx.strokeStyle = 'rgba(60,32,10,0.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px, 30);
+    ctx.lineTo(px, 196);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(px, 262);
+    ctx.scale(flip, 1);
+    drawWayangFigure(ctx, 0, 0, 128, { headdress: 4, nose: 0.7, shoulders: 1, armBend: 0.5 },
+      'rgba(70,38,14,0.85)', 'rgba(255,214,140,0.5)');
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  // Banana-trunk base along the foot of the cloth, figures stuck in it.
+  const trunk = ctx.createLinearGradient(0, 726, 0, 770);
+  trunk.addColorStop(0, `rgba(96,58,20,${0.55 * glow + 0.1})`);
+  trunk.addColorStop(1, `rgba(56,30,10,${0.7 * glow + 0.12})`);
+  ctx.fillStyle = trunk;
+  ctx.fillRect(34, 730, VIEW_W - 68, 40);
+  ctx.strokeStyle = 'rgba(40,20,6,0.5)';
+  ctx.lineWidth = 2;
+  for (let x = 90; x < VIEW_W - 60; x += 74) {
+    ctx.beginPath();
+    ctx.moveTo(x, 732);
+    ctx.quadraticCurveTo(x + 10, 750, x, 768);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 0.75;
+  for (const fx of [402, 878]) {
+    drawWayangFigure(ctx, fx, 694, 84, { headdress: 3, nose: 0.5, shoulders: 0.9, armBend: 0.4 },
+      'rgba(52,28,10,0.9)', 'rgba(255,214,140,0.45)');
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+/**
  * The full stage: dark room, carved frame, glowing cloth, lamp.
  * `time` seconds drives the lamp flicker; `lampLevel` scales its strength.
+ * `lampX`/`lampScale` let the duel hang the lamp clear of the rival's
+ * hand backs so the light source always reads.
  */
-export function drawKelirStage(ctx, { time = 0, lampLevel = 1 } = {}) {
+export function drawKelirStage(ctx, { time = 0, lampLevel = 1, lampX = 640, lampScale = 1 } = {}) {
   // The dark room beyond the screen.
   const room = ctx.createRadialGradient(640, 380, 120, 640, 400, 900);
   room.addColorStop(0, '#2a1608');
@@ -66,7 +185,18 @@ export function drawKelirStage(ctx, { time = 0, lampLevel = 1 } = {}) {
     ctx.lineTo(VIEW_W - 34, y);
     ctx.stroke();
   }
+  // Soft vertical folds: alternating shade and sheen down the cloth.
+  for (let x = 34; x < VIEW_W - 34; x += 92) {
+    const fold = ctx.createLinearGradient(x, 0, x + 92, 0);
+    fold.addColorStop(0, 'rgba(110,58,16,0.10)');
+    fold.addColorStop(0.45, 'rgba(255,240,200,0.07)');
+    fold.addColorStop(1, 'rgba(110,58,16,0.10)');
+    ctx.fillStyle = fold;
+    ctx.fillRect(x, 30, 92, VIEW_H - 60);
+  }
   ctx.restore();
+
+  drawClothBackdrop(ctx, glow);
 
   // Carved teak frame.
   const frame = ctx.createLinearGradient(0, 0, 0, VIEW_H);
@@ -87,13 +217,33 @@ export function drawKelirStage(ctx, { time = 0, lampLevel = 1 } = {}) {
   ctx.lineWidth = 2;
   ctx.strokeRect(34, 30, VIEW_W - 68, VIEW_H - 60);
 
-  drawHangingLamp(ctx, 640, 30, glow, time);
+  drawHangingLamp(ctx, lampX, 30, glow, time, lampScale);
 }
 
 /** The blencong oil lamp hanging before the screen, flame alive. */
-export function drawHangingLamp(ctx, x, y, glow, time = 0) {
+export function drawHangingLamp(ctx, x, y, glow, time = 0, scale = 1) {
   ctx.save();
   ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  // Glow rays fanning from the flame — the light source, stated plainly.
+  const raySway = Math.sin(time * 5.2) * 2.4;
+  ctx.save();
+  ctx.translate(raySway, 30);
+  for (let i = 0; i < 9; i++) {
+    const angle = Math.PI * (0.08 + i * 0.105);
+    const len = (150 + (i % 3) * 42) * glow;
+    const grad = ctx.createLinearGradient(0, 0, Math.cos(angle) * len, Math.sin(angle) * len);
+    grad.addColorStop(0, `rgba(255,232,168,${0.52 * glow})`);
+    grad.addColorStop(1, 'rgba(255,170,70,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(angle - 0.045) * len, Math.sin(angle - 0.045) * len);
+    ctx.lineTo(Math.cos(angle + 0.045) * len, Math.sin(angle + 0.045) * len);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
   // Chain.
   ctx.strokeStyle = '#1c1006';
   ctx.lineWidth = 3;
@@ -114,6 +264,22 @@ export function drawHangingLamp(ctx, x, y, glow, time = 0) {
   ctx.quadraticCurveTo(30, 72, 0, 74);
   ctx.quadraticCurveTo(-30, 72, -48, 52);
   ctx.fill();
+  // Carved rim and droplet pendants on the brass.
+  ctx.strokeStyle = 'rgba(74,44,8,0.85)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-44, 54);
+  ctx.quadraticCurveTo(0, 66, 44, 54);
+  ctx.stroke();
+  ctx.fillStyle = '#c9973a';
+  for (const px of [-30, 0, 30]) {
+    ctx.beginPath();
+    ctx.moveTo(px, 70);
+    ctx.quadraticCurveTo(px + 5, 80, px, 86);
+    ctx.quadraticCurveTo(px - 5, 80, px, 70);
+    ctx.fill();
+  }
   // Flame with a halo that breathes with the flicker.
   const flameH = 30 * glow + 4;
   const sway = Math.sin(time * 5.2) * 2.4;
@@ -150,10 +316,17 @@ export function drawRivalPortrait(ctx, rival, x, y, height, { mood = 'calm', alp
   ctx.globalAlpha = alpha;
   ctx.translate(x, y + sink);
   ctx.rotate(lean);
-  // Rim light pass, offset toward the lamp.
-  drawWayangFigure(ctx, 5, -3, height, rival.silhouette, 'rgba(255,190,90,0.5)', 'rgba(0,0,0,0)');
-  // The figure itself: ink-black leather.
-  drawWayangFigure(ctx, 0, 0, height, rival.silhouette, '#1d0f06', 'rgba(255,214,140,0.9)');
+  // Layered rim light toward the lamp: a wide faint halo pass, then a
+  // tighter brighter edge, so the leather reads as lit, not pasted on.
+  drawWayangFigure(ctx, 11, -6, height, rival.silhouette, 'rgba(255,176,80,0.22)', 'rgba(0,0,0,0)');
+  drawWayangFigure(ctx, 5, -3, height, rival.silhouette, 'rgba(255,196,96,0.55)', 'rgba(0,0,0,0)');
+  // The figure itself: ink-black leather with a warm gradient falling
+  // from the lamp side, pierced details shining through.
+  const leather = ctx.createLinearGradient(-height * 0.3, -height * 0.55, height * 0.35, height * 0.55);
+  leather.addColorStop(0, '#3a2010');
+  leather.addColorStop(0.45, '#241206');
+  leather.addColorStop(1, '#120802');
+  drawWayangFigure(ctx, 0, 0, height, rival.silhouette, leather, 'rgba(255,214,140,0.92)');
   ctx.restore();
 }
 
@@ -161,8 +334,13 @@ export function drawRivalPortrait(ctx, rival, x, y, height, { mood = 'calm', alp
 export function drawPlayerSilhouette(ctx, player, x, y, height) {
   ctx.save();
   ctx.globalAlpha = 0.88;
-  drawWayangFigure(ctx, x + 3, y - 2, height, player.silhouette, 'rgba(255,190,90,0.45)', 'rgba(0,0,0,0)');
-  drawWayangFigure(ctx, x, y, height, player.silhouette, '#241206', 'rgba(255,214,140,0.9)');
+  drawWayangFigure(ctx, x + 6, y - 4, height, player.silhouette, 'rgba(255,176,80,0.2)', 'rgba(0,0,0,0)');
+  drawWayangFigure(ctx, x + 3, y - 2, height, player.silhouette, 'rgba(255,196,96,0.5)', 'rgba(0,0,0,0)');
+  const leather = ctx.createLinearGradient(x - height * 0.3, y - height * 0.55, x + height * 0.35, y + height * 0.55);
+  leather.addColorStop(0, '#3a2010');
+  leather.addColorStop(0.5, '#241206');
+  leather.addColorStop(1, '#120802');
+  drawWayangFigure(ctx, x, y, height, player.silhouette, leather, 'rgba(255,214,140,0.9)');
   ctx.restore();
 }
 

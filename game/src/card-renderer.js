@@ -102,26 +102,53 @@ export function drawWayangFigure(ctx, x, y, height, silhouette, ink, cut) {
   const shoulders = silhouette.shoulders;
   const armBend = silhouette.armBend;
 
-  // Headdress: flame tiers sweeping up and back from the crown, each
-  // narrower than a slab and tipped like a carved leaf.
+  // Headdress: flame tiers sweeping up and back from the crown, each a
+  // carved leaf — pierced with a row of light-holes and edged with a warm
+  // rim where the lamp catches the leather, never a plain slab.
   for (let i = 0; i < tiers; i++) {
     const ty = -h * 0.48 + i * h * 0.05;
     const spread = w * (0.3 + i * 0.065);
     ctx.beginPath();
     ctx.moveTo(-w * 0.04, ty);
-    ctx.quadraticCurveTo(-spread * 0.7, ty - h * 0.085, -spread * 1.12, ty - h * 0.02);
-    ctx.quadraticCurveTo(-spread * 0.55, ty + h * 0.02, -w * 0.02, ty + h * 0.055);
+    ctx.quadraticCurveTo(-spread * 0.72, ty - h * 0.1, -spread * 1.14, ty - h * 0.052);
+    ctx.quadraticCurveTo(-spread * 0.6, ty - h * 0.005, -w * 0.02, ty + h * 0.055);
     ctx.closePath();
     ctx.fill();
+    // Rim light along the tier's upper carved edge.
+    ctx.strokeStyle = cut;
+    ctx.globalAlpha *= 0.55;
+    ctx.lineWidth = Math.max(1, h * 0.006);
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.04, ty);
+    ctx.quadraticCurveTo(-spread * 0.72, ty - h * 0.1, -spread * 1.14, ty - h * 0.052);
+    ctx.stroke();
+    ctx.globalAlpha /= 0.55;
+    // Pierced holes following the leaf's spine, shrinking toward the tip.
+    ctx.fillStyle = cut;
+    const holes = 3;
+    for (let j = 0; j < holes; j++) {
+      const t = (j + 1) / (holes + 2);
+      const hx = -w * 0.04 - spread * 0.9 * t;
+      const hy = ty - h * 0.04 * Math.sin(t * Math.PI) + h * 0.008;
+      ctx.beginPath();
+      ctx.ellipse(hx, hy, Math.max(0.8, w * 0.02 * (1 - t * 0.5)), Math.max(0.8, h * 0.008), -0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = ink;
   }
-  // Head in profile with the long dalang nose, facing right.
+  // Head in profile, facing right: brow ridge, a long sculpted nose with
+  // a concave underside and nostril notch, lips, chin and jaw — carved,
+  // not a triangle stuck on a skull.
+  const noseTipX = w * (0.2 + nose * 0.34);
   ctx.beginPath();
   ctx.moveTo(-w * 0.22, -h * 0.5);
-  ctx.quadraticCurveTo(w * 0.16, -h * 0.52, w * 0.2, -h * 0.4);
-  ctx.lineTo(w * (0.2 + nose * 0.34), -h * 0.34); // nose tip
-  ctx.lineTo(w * 0.18, -h * 0.305);
-  ctx.quadraticCurveTo(w * 0.25, -h * 0.265, w * 0.14, -h * 0.235); // lips/chin
-  ctx.quadraticCurveTo(w * 0.02, -h * 0.2, -w * 0.05, -h * 0.17); // jaw to neck
+  ctx.quadraticCurveTo(w * 0.1, -h * 0.535, w * 0.19, -h * 0.455); // crown to brow
+  ctx.quadraticCurveTo(w * 0.235, -h * 0.425, w * 0.225, -h * 0.4); // brow ridge
+  ctx.quadraticCurveTo(w * (0.24 + nose * 0.2), -h * 0.385, noseTipX, -h * 0.345); // nose bridge to tip
+  ctx.quadraticCurveTo(noseTipX - w * 0.05, -h * 0.318, w * 0.19, -h * 0.312); // concave underside
+  ctx.quadraticCurveTo(w * 0.235, -h * 0.29, w * 0.205, -h * 0.272); // upper lip
+  ctx.quadraticCurveTo(w * 0.245, -h * 0.252, w * 0.165, -h * 0.232); // lower lip / chin
+  ctx.quadraticCurveTo(w * 0.05, -h * 0.2, -w * 0.05, -h * 0.17); // jaw to neck
   ctx.lineTo(-w * 0.24, -h * 0.2);
   ctx.quadraticCurveTo(-w * 0.34, -h * 0.36, -w * 0.22, -h * 0.5);
   ctx.closePath();
@@ -166,17 +193,91 @@ export function drawWayangFigure(ctx, x, y, height, silhouette, ink, cut) {
     ctx.lineTo(handX + w * 0.16, handY + f * h * 0.035 - h * 0.02);
     ctx.stroke();
   }
-  // Pierced details: eye, ear spiral, chest arcs — screen light through leather.
+  // Pierced details: almond eye under a brow slash, ear spiral, nostril,
+  // mouth line, necklace and chest arcs — screen light through leather.
   ctx.fillStyle = cut;
   ctx.beginPath();
-  ctx.ellipse(w * 0.1, -h * 0.4, w * 0.045, h * 0.016, 0, 0, Math.PI * 2);
+  ctx.ellipse(w * 0.1, -h * 0.4, w * 0.028, h * 0.0062, -0.2, 0, Math.PI * 2);
   ctx.fill();
+  // Nose-ridge highlight: a pierced line tracing the sculpted bridge.
   ctx.strokeStyle = cut;
+  ctx.globalAlpha *= 0.6;
+  ctx.lineWidth = Math.max(1, h * 0.007);
+  ctx.beginPath();
+  ctx.moveTo(w * 0.21, -h * 0.398);
+  ctx.quadraticCurveTo(w * (0.23 + nose * 0.2), -h * 0.382, w * (0.19 + nose * 0.32), -h * 0.348);
+  ctx.stroke();
+  ctx.globalAlpha /= 0.6;
+  ctx.strokeStyle = cut;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(1, h * 0.011);
+  ctx.beginPath(); // brow
+  ctx.moveTo(w * 0.03, -h * 0.432);
+  ctx.quadraticCurveTo(w * 0.11, -h * 0.448, w * 0.19, -h * 0.428);
+  ctx.stroke();
+  ctx.beginPath(); // nostril notch
+  ctx.arc(w * (0.2 + nose * 0.15), -h * 0.33, Math.max(0.8, w * 0.012), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath(); // mouth line
+  ctx.moveTo(w * 0.13, -h * 0.262);
+  ctx.quadraticCurveTo(w * 0.18, -h * 0.256, w * 0.215, -h * 0.264);
+  ctx.stroke();
+  // Ear: a pierced spiral where the headdress meets the jaw — thin
+  // rings with air between them, never a solid disc.
+  ctx.globalAlpha *= 0.85;
+  ctx.lineWidth = Math.max(1, h * 0.0055);
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.arc(-w * 0.13, -h * 0.36, w * (0.042 - i * 0.013), Math.PI * 0.3, Math.PI * 2.1);
+    ctx.stroke();
+  }
+  ctx.globalAlpha /= 0.85;
+  // Necklace arcs and chest pattern.
   ctx.lineWidth = h * 0.012;
   for (let i = 0; i < 3; i++) {
     ctx.beginPath();
     ctx.arc(-w * 0.02, -h * 0.02 + i * h * 0.07, w * (0.16 - i * 0.03), Math.PI * 0.15, Math.PI * 0.95);
     ctx.stroke();
+  }
+  if (h > 170) {
+    // Large portraits earn the full carving: a diamond lattice pierced
+    // down the chest, a belt line, and batik kawung circles on the sarong.
+    ctx.globalAlpha *= 0.8;
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 3; col++) {
+        const dx = -w * 0.12 + col * w * 0.1 + (row % 2) * w * 0.05;
+        const dy = h * 0.02 + row * h * 0.055;
+        const r = w * 0.026;
+        ctx.beginPath();
+        ctx.moveTo(dx, dy - r);
+        ctx.lineTo(dx + r * 0.7, dy);
+        ctx.lineTo(dx, dy + r);
+        ctx.lineTo(dx - r * 0.7, dy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha /= 0.8;
+    ctx.lineWidth = h * 0.014;
+    ctx.beginPath(); // belt
+    ctx.moveTo(-w * 0.15, h * 0.195);
+    ctx.quadraticCurveTo(-w * 0.02, h * 0.22, w * 0.09, h * 0.195);
+    ctx.stroke();
+    ctx.globalAlpha *= 0.65;
+    ctx.lineWidth = Math.max(1, h * 0.008);
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 3; col++) {
+        const cx = -w * 0.16 + col * w * 0.13 + (row % 2) * w * 0.06;
+        const cy = h * 0.27 + row * h * 0.075;
+        const r = w * 0.045;
+        for (const [ox, oy] of [[0, -r], [0, r], [-r, 0], [r, 0]]) {
+          ctx.beginPath();
+          ctx.ellipse(cx + ox * 0.62, cy + oy * 0.62, r * 0.52, r * 0.52, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha /= 0.65;
   }
   ctx.restore();
 }
