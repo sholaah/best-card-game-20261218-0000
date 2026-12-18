@@ -163,6 +163,43 @@ export function drawWayangFigure(ctx, x, y, height, silhouette, ink, cut) {
   ctx.quadraticCurveTo(-w * 0.27, h * 0.02, -w * 0.2, -h * 0.19);
   ctx.closePath();
   ctx.fill();
+  // Torso modelling so the chest is a carved volume, not a flat mass:
+  // a lit rim down the lamp side, a deep shade along the back, and a
+  // diagonal sash (sampur) with pierced dots crossing the belly.
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.2, -h * 0.19);
+  ctx.quadraticCurveTo(sw, -h * 0.2, sw * 0.9, -h * 0.02);
+  ctx.quadraticCurveTo(sw * 0.52, h * 0.12, w * 0.06, h * 0.2);
+  ctx.lineTo(-w * 0.14, h * 0.2);
+  ctx.quadraticCurveTo(-w * 0.27, h * 0.02, -w * 0.2, -h * 0.19);
+  ctx.closePath();
+  ctx.clip();
+  const chestLight = ctx.createLinearGradient(-w * 0.28, 0, sw, 0);
+  chestLight.addColorStop(0, 'rgba(0,0,0,0.34)');
+  chestLight.addColorStop(0.55, 'rgba(0,0,0,0)');
+  chestLight.addColorStop(1, 'rgba(255,196,96,0.30)');
+  ctx.fillStyle = chestLight;
+  ctx.fillRect(-w * 0.3, -h * 0.22, w * 0.75, h * 0.45);
+  ctx.fillStyle = cut;
+  ctx.globalAlpha *= 0.34;
+  ctx.beginPath(); // the sash band
+  ctx.moveTo(-w * 0.24, h * 0.1);
+  ctx.lineTo(sw * 0.95, -h * 0.1);
+  ctx.lineTo(sw * 0.95, -h * 0.015);
+  ctx.lineTo(-w * 0.24, h * 0.185);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha /= 0.34;
+  ctx.fillStyle = cut;
+  for (let i = 0; i < 5; i++) {
+    const t = i / 4;
+    ctx.beginPath();
+    ctx.arc(-w * 0.16 + t * (sw * 0.95 + w * 0.16), h * 0.142 - t * h * 0.2, Math.max(0.8, w * 0.014), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.fillStyle = ink;
   // Sarong skirt flaring to the base, with a pointed hem.
   ctx.beginPath();
   ctx.moveTo(-w * 0.14, h * 0.19);
@@ -173,26 +210,118 @@ export function drawWayangFigure(ctx, x, y, height, silhouette, ink, cut) {
   ctx.quadraticCurveTo(-w * 0.3, h * 0.34, -w * 0.14, h * 0.19);
   ctx.closePath();
   ctx.fill();
-  // The articulated arm: upper arm down, forearm reaching forward, hand open.
-  ctx.strokeStyle = ink;
-  ctx.lineCap = 'round';
+  // The articulated arm, built like the real puppet: a shoulder
+  // ornament (kelat bahu) of layered flame leaves, tapered upper arm
+  // and forearm, and visible joint discs at shoulder, elbow and wrist
+  // where the buffalo-horn pins hold the leather together.
+  const shoulderX = sw * 0.72;
+  const shoulderY = -h * 0.1;
   const elbowX = sw * 0.55;
   const elbowY = h * 0.08;
   const handX = elbowX + w * (0.3 + armBend * 0.15);
   const handY = elbowY - h * 0.1 * armBend;
-  ctx.lineWidth = h * 0.055;
-  ctx.beginPath();
-  ctx.moveTo(sw * 0.7, -h * 0.1);
-  ctx.lineTo(elbowX, elbowY);
-  ctx.lineTo(handX, handY);
-  ctx.stroke();
-  ctx.lineWidth = h * 0.032;
-  for (let f = -1; f <= 1; f++) {
+  // One tapered limb segment between two joints, swelling at the
+  // muscle and narrowing into the pin.
+  const limbSegment = (x1, y1, x2, y2, thick) => {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    const px = (-dy / len) * thick;
+    const py = (dx / len) * thick;
     ctx.beginPath();
-    ctx.moveTo(handX, handY);
-    ctx.lineTo(handX + w * 0.16, handY + f * h * 0.035 - h * 0.02);
+    ctx.moveTo(x1 + px, y1 + py);
+    ctx.quadraticCurveTo((x1 + x2) / 2 + px * 1.25, (y1 + y2) / 2 + py * 1.25, x2 + px * 0.55, y2 + py * 0.55);
+    ctx.lineTo(x2 - px * 0.55, y2 - py * 0.55);
+    ctx.quadraticCurveTo((x1 + x2) / 2 - px * 1.25, (y1 + y2) / 2 - py * 1.25, x1 - px, y1 - py);
+    ctx.closePath();
+    ctx.fill();
+    // Lit edge along the lamp side of the limb.
+    ctx.strokeStyle = cut;
+    ctx.globalAlpha *= 0.4;
+    ctx.lineWidth = Math.max(1, h * 0.006);
+    ctx.beginPath();
+    ctx.moveTo(x1 + px, y1 + py);
+    ctx.quadraticCurveTo((x1 + x2) / 2 + px * 1.25, (y1 + y2) / 2 + py * 1.25, x2 + px * 0.55, y2 + py * 0.55);
     ctx.stroke();
+    ctx.globalAlpha /= 0.4;
+  };
+  ctx.fillStyle = ink;
+  limbSegment(shoulderX, shoulderY, elbowX, elbowY, h * 0.034);
+  limbSegment(elbowX, elbowY, handX, handY, h * 0.027);
+  // Shoulder ornament: three flame leaves fanning off the upper arm,
+  // pierced like the headdress tiers.
+  for (let i = 0; i < 3; i++) {
+    const spread = w * (0.16 + i * 0.055);
+    const oy = shoulderY - h * 0.015 + i * h * 0.032;
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    ctx.moveTo(shoulderX, oy);
+    ctx.quadraticCurveTo(shoulderX - spread * 0.6, oy - h * 0.055, shoulderX - spread, oy - h * 0.028);
+    ctx.quadraticCurveTo(shoulderX - spread * 0.45, oy + h * 0.018, shoulderX, oy + h * 0.028);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = cut;
+    ctx.beginPath();
+    ctx.ellipse(shoulderX - spread * 0.55, oy - h * 0.012, Math.max(0.8, w * 0.016), Math.max(0.8, h * 0.006), -0.4, 0, Math.PI * 2);
+    ctx.fill();
   }
+  // Joint discs: concentric pierced rings around each pin — the
+  // articulation is the puppet's signature, so show it proudly.
+  const jointDisc = (jx, jy, r) => {
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    ctx.arc(jx, jy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = cut;
+    ctx.lineWidth = Math.max(1, h * 0.007);
+    ctx.beginPath();
+    ctx.arc(jx, jy, r * 0.78, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(jx, jy, r * 0.45, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = cut;
+    ctx.beginPath();
+    ctx.arc(jx, jy, Math.max(1, r * 0.18), 0, Math.PI * 2);
+    ctx.fill();
+  };
+  jointDisc(shoulderX, shoulderY, h * 0.042);
+  jointDisc(elbowX, elbowY, h * 0.036);
+  jointDisc(handX, handY, h * 0.026);
+  // The carved hand: a palm wedge and four long tapered fingers plus
+  // thumb, each curving like cut leather — never a mitten.
+  ctx.fillStyle = ink;
+  ctx.beginPath();
+  ctx.moveTo(handX - w * 0.02, handY - h * 0.03);
+  ctx.quadraticCurveTo(handX + w * 0.09, handY - h * 0.038, handX + w * 0.1, handY);
+  ctx.quadraticCurveTo(handX + w * 0.09, handY + h * 0.034, handX - w * 0.02, handY + h * 0.03);
+  ctx.closePath();
+  ctx.fill();
+  const fingers = [
+    { dy: -0.034, len: 0.17, curl: -0.012 },
+    { dy: -0.012, len: 0.2, curl: 0.004 },
+    { dy: 0.01, len: 0.185, curl: 0.016 },
+    { dy: 0.03, len: 0.145, curl: 0.026 },
+  ];
+  for (const f of fingers) {
+    const fx = handX + w * 0.085;
+    const fy = handY + h * f.dy;
+    const tipX = fx + w * f.len;
+    const tipY = fy + h * f.curl;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy - h * 0.009);
+    ctx.quadraticCurveTo(fx + w * f.len * 0.55, fy - h * 0.012 + h * f.curl * 0.4, tipX, tipY);
+    ctx.quadraticCurveTo(fx + w * f.len * 0.55, fy + h * 0.01 + h * f.curl * 0.4, fx, fy + h * 0.009);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // Thumb reaching up from the palm's top edge.
+  ctx.beginPath();
+  ctx.moveTo(handX + w * 0.03, handY - h * 0.028);
+  ctx.quadraticCurveTo(handX + w * 0.1, handY - h * 0.085, handX + w * 0.155, handY - h * 0.078);
+  ctx.quadraticCurveTo(handX + w * 0.1, handY - h * 0.045, handX + w * 0.055, handY - h * 0.014);
+  ctx.closePath();
+  ctx.fill();
   // Pierced details: almond eye under a brow slash, ear spiral, nostril,
   // mouth line, necklace and chest arcs — screen light through leather.
   ctx.fillStyle = cut;

@@ -43,20 +43,44 @@ function drawClothBackdrop(ctx, glow) {
   const far = `rgba(122,66,24,${0.22 * glow + 0.04})`;
   const near = `rgba(84,42,14,${0.38 * glow + 0.06})`;
 
-  // A great gunungan (tree of life) painted faint at the cloth's centre,
+  // A great gunungan (tree of life) painted at the cloth's centre,
   // peeking around the clash cards — the stage's sacred backdrop.
-  ctx.fillStyle = `rgba(110,58,18,${0.09 * glow + 0.02})`;
+  // Strong enough to read as a tree, faint enough to stay behind play:
+  // filled tiers, a carved outline, and pierced holes along each tier.
   for (let i = 0; i < 6; i++) {
     const ty = 596 - i * 72;
     const spread = 268 - i * 34;
+    ctx.fillStyle = `rgba(104,52,14,${0.17 * glow + 0.03})`;
     ctx.beginPath();
     ctx.moveTo(640, ty - 108);
     ctx.quadraticCurveTo(640 + spread, ty - 30, 640 + spread * 0.74, ty + 18);
     ctx.quadraticCurveTo(640, ty - 22, 640 - spread * 0.74, ty + 18);
     ctx.quadraticCurveTo(640 - spread, ty - 30, 640, ty - 108);
     ctx.fill();
+    ctx.strokeStyle = `rgba(84,40,10,${0.34 * glow + 0.05})`;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    ctx.fillStyle = `rgba(255,226,160,${0.3 * glow + 0.04})`;
+    for (let j = -2; j <= 2; j++) {
+      if (j === 0) continue;
+      ctx.beginPath();
+      ctx.ellipse(640 + j * spread * 0.3, ty - 34 + Math.abs(j) * 9, 6, 9, j * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
-  ctx.fillRect(634, 196, 12, 404);
+  ctx.fillStyle = `rgba(84,40,10,${0.3 * glow + 0.05})`;
+  ctx.fillRect(632, 196, 16, 404);
+  ctx.strokeStyle = `rgba(84,40,10,${0.3 * glow + 0.05})`;
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 5; i++) {
+    const by = 540 - i * 72;
+    ctx.beginPath();
+    ctx.moveTo(640, by);
+    ctx.quadraticCurveTo(640 - 90 + i * 12, by - 34, 640 - 150 + i * 20, by - 58);
+    ctx.moveTo(640, by);
+    ctx.quadraticCurveTo(640 + 90 - i * 12, by - 34, 640 + 150 - i * 20, by - 58);
+    ctx.stroke();
+  }
 
   // Distant volcano and ridge, left of centre.
   ctx.fillStyle = far;
@@ -71,23 +95,56 @@ function drawClothBackdrop(ctx, glow) {
   ctx.closePath();
   ctx.fill();
 
-  // Village rooftops along the horizon: joglo peaks, varied heights.
-  ctx.fillStyle = near;
+  // Village rooftops along the horizon: proper joglo houses — a wide
+  // lower roof tier with upturned eave tips, a smaller upper tier, a
+  // ridge finial, posts and lamplit windows — silhouettes with edges,
+  // not mounds.
   const roofs = [
     [60, 618, 118, 44], [196, 634, 92, 34], [330, 610, 132, 50], [500, 638, 96, 32],
     [640, 620, 120, 42], [796, 636, 92, 34], [922, 612, 128, 48], [1084, 632, 104, 36],
   ];
   for (const [rx, ry, rw, rh] of roofs) {
+    const cx = rx + rw / 2;
+    // House body with corner posts.
+    ctx.fillStyle = near;
+    ctx.fillRect(rx + rw * 0.16, ry, rw * 0.68, 732 - ry);
+    ctx.fillRect(rx + rw * 0.1, ry, rw * 0.05, 732 - ry);
+    ctx.fillRect(rx + rw * 0.85, ry, rw * 0.05, 732 - ry);
+    // Lower roof tier: broad trapezoid, eaves flicking up at the tips.
     ctx.beginPath();
-    ctx.moveTo(rx, ry);
-    ctx.lineTo(rx + rw * 0.22, ry - rh * 0.62);
-    ctx.lineTo(rx + rw * 0.5, ry - rh);
-    ctx.lineTo(rx + rw * 0.78, ry - rh * 0.62);
-    ctx.lineTo(rx + rw, ry);
-    ctx.lineTo(rx + rw * 0.86, 732);
-    ctx.lineTo(rx + rw * 0.14, 732);
+    ctx.moveTo(rx - rw * 0.04, ry - rh * 0.3);
+    ctx.quadraticCurveTo(rx + rw * 0.02, ry - rh * 0.08, rx + rw * 0.14, ry - rh * 0.14);
+    ctx.lineTo(rx + rw * 0.3, ry - rh * 0.58);
+    ctx.lineTo(rx + rw * 0.7, ry - rh * 0.58);
+    ctx.lineTo(rx + rw * 0.86, ry - rh * 0.14);
+    ctx.quadraticCurveTo(rx + rw * 0.98, ry - rh * 0.08, rx + rw * 1.04, ry - rh * 0.3);
+    ctx.quadraticCurveTo(cx, ry + rh * 0.1, rx - rw * 0.04, ry - rh * 0.3);
     ctx.closePath();
     ctx.fill();
+    // Upper tier: the steep joglo peak with its own upturned eaves.
+    ctx.beginPath();
+    ctx.moveTo(rx + rw * 0.24, ry - rh * 0.52);
+    ctx.quadraticCurveTo(rx + rw * 0.3, ry - rh * 0.38, rx + rw * 0.36, ry - rh * 0.44);
+    ctx.lineTo(cx - rw * 0.07, ry - rh * 1.02);
+    ctx.lineTo(cx + rw * 0.07, ry - rh * 1.02);
+    ctx.lineTo(rx + rw * 0.64, ry - rh * 0.44);
+    ctx.quadraticCurveTo(rx + rw * 0.7, ry - rh * 0.38, rx + rw * 0.76, ry - rh * 0.52);
+    ctx.quadraticCurveTo(cx, ry - rh * 0.3, rx + rw * 0.24, ry - rh * 0.52);
+    ctx.closePath();
+    ctx.fill();
+    // Ridge cap and finial spike.
+    ctx.fillRect(cx - rw * 0.1, ry - rh * 1.1, rw * 0.2, rh * 0.1);
+    ctx.beginPath();
+    ctx.moveTo(cx - 3, ry - rh * 1.08);
+    ctx.lineTo(cx, ry - rh * 1.34);
+    ctx.lineTo(cx + 3, ry - rh * 1.08);
+    ctx.closePath();
+    ctx.fill();
+    // Lamplit windows: the village is awake behind the duel.
+    ctx.fillStyle = `rgba(255,214,120,${0.55 * glow + 0.08})`;
+    ctx.fillRect(rx + rw * 0.3, ry + 16, rw * 0.11, 15);
+    ctx.fillRect(rx + rw * 0.59, ry + 16, rw * 0.11, 15);
+    ctx.fillStyle = near;
   }
   // Banyan trees flanking the village: trunk + layered canopy blobs.
   for (const [tx, ts] of [[150, 1], [1136, 0.85]]) {
@@ -106,19 +163,22 @@ function drawClothBackdrop(ctx, glow) {
       ctx.fill();
     }
   }
-  // Puppets hanging at the cloth's edges, waiting their turn.
-  ctx.globalAlpha = 0.5;
-  for (const [px, flip] of [[74, 1], [1206, -1]]) {
+  // Puppets hanging at the cloth's edges, waiting their turn. Hung at
+  // staggered heights in the clear lanes beside the panels — the left
+  // one below the rival's name plate, the right one below the intent
+  // chips and deck badge — so neither hides behind the HUD.
+  ctx.globalAlpha = 0.55;
+  for (const [px, py, flip] of [[88, 232, 1], [1192, 316, -1]]) {
     ctx.strokeStyle = 'rgba(60,32,10,0.8)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(px, 30);
-    ctx.lineTo(px, 196);
+    ctx.lineTo(px, py - 74);
     ctx.stroke();
     ctx.save();
-    ctx.translate(px, 262);
+    ctx.translate(px, py);
     ctx.scale(flip, 1);
-    drawWayangFigure(ctx, 0, 0, 128, { headdress: 4, nose: 0.7, shoulders: 1, armBend: 0.5 },
+    drawWayangFigure(ctx, 0, 0, 140, { headdress: 4, nose: 0.7, shoulders: 1, armBend: 0.5 },
       'rgba(70,38,14,0.85)', 'rgba(255,214,140,0.5)');
     ctx.restore();
   }
@@ -225,23 +285,51 @@ export function drawHangingLamp(ctx, x, y, glow, time = 0, scale = 1) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
+  // A dark contrast halo behind the lamp: the cloth is cream, so pale
+  // rays alone wash out on it. This smoked-glass disc of shadow gives
+  // the flame and its ray fan something dark to burn against — the
+  // light source reads at thumbnail size, not just the brass bowl.
+  const shadow = ctx.createRadialGradient(0, 34, 8, 0, 34, 168 * glow + 30);
+  shadow.addColorStop(0, `rgba(43,20,4,${0.62 * glow})`);
+  shadow.addColorStop(0.55, `rgba(58,28,6,${0.4 * glow})`);
+  shadow.addColorStop(1, 'rgba(58,28,6,0)');
+  ctx.fillStyle = shadow;
+  ctx.beginPath();
+  ctx.ellipse(0, 40, 168 * glow + 30, 138 * glow + 24, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // A thin gold ring where the halo meets the cloth, like the scorch
+  // mark a real blencong leaves on the kelir over a night's play.
+  ctx.strokeStyle = `rgba(201,140,44,${0.35 * glow})`;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(0, 40, 132 * glow + 22, 106 * glow + 18, 0, 0, Math.PI * 2);
+  ctx.stroke();
   // Glow rays fanning from the flame — the light source, stated plainly.
   const raySway = Math.sin(time * 5.2) * 2.4;
   ctx.save();
   ctx.translate(raySway, 30);
   for (let i = 0; i < 9; i++) {
     const angle = Math.PI * (0.08 + i * 0.105);
-    const len = (150 + (i % 3) * 42) * glow;
+    const len = (168 + (i % 3) * 48) * glow;
     const grad = ctx.createLinearGradient(0, 0, Math.cos(angle) * len, Math.sin(angle) * len);
-    grad.addColorStop(0, `rgba(255,232,168,${0.52 * glow})`);
+    grad.addColorStop(0, `rgba(255,240,190,${0.85 * glow})`);
+    grad.addColorStop(0.55, `rgba(255,206,110,${0.42 * glow})`);
     grad.addColorStop(1, 'rgba(255,170,70,0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(angle - 0.045) * len, Math.sin(angle - 0.045) * len);
-    ctx.lineTo(Math.cos(angle + 0.045) * len, Math.sin(angle + 0.045) * len);
+    ctx.lineTo(Math.cos(angle - 0.05) * len, Math.sin(angle - 0.05) * len);
+    ctx.lineTo(Math.cos(angle + 0.05) * len, Math.sin(angle + 0.05) * len);
     ctx.closePath();
     ctx.fill();
+    // A bright core line down each ray so the fan's structure survives
+    // even where the soft wedge fades into the cloth.
+    ctx.strokeStyle = `rgba(255,246,210,${0.55 * glow})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(angle) * len * 0.92, Math.sin(angle) * len * 0.92);
+    ctx.stroke();
   }
   ctx.restore();
   // Chain.
@@ -280,26 +368,38 @@ export function drawHangingLamp(ctx, x, y, glow, time = 0, scale = 1) {
     ctx.quadraticCurveTo(px - 5, 80, px, 70);
     ctx.fill();
   }
-  // Flame with a halo that breathes with the flicker.
-  const flameH = 30 * glow + 4;
+  // Flame with a halo that breathes with the flicker. The flame is
+  // drawn big — a dalang's blencong throws a tall tongue of fire, and
+  // against the dark halo it must be unmistakable at a glance.
+  const flameH = 44 * glow + 5;
   const sway = Math.sin(time * 5.2) * 2.4;
-  const halo = ctx.createRadialGradient(sway, 30, 2, sway, 30, 90 * glow + 8);
-  halo.addColorStop(0, `rgba(255,214,120,${0.55 * glow})`);
+  const halo = ctx.createRadialGradient(sway, 28, 2, sway, 28, 104 * glow + 8);
+  halo.addColorStop(0, `rgba(255,222,140,${0.75 * glow})`);
+  halo.addColorStop(0.5, `rgba(255,186,84,${0.34 * glow})`);
   halo.addColorStop(1, 'rgba(255,160,60,0)');
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(sway, 30, 90 * glow + 8, 0, Math.PI * 2);
+  ctx.arc(sway, 28, 104 * glow + 8, 0, Math.PI * 2);
   ctx.fill();
+  // Outer flame: deep amber, licking sideways with the sway.
+  ctx.fillStyle = '#f59a23';
+  ctx.beginPath();
+  ctx.moveTo(sway + sway * 0.7, 42 - flameH);
+  ctx.quadraticCurveTo(sway + 13, 30, sway + 6, 42);
+  ctx.quadraticCurveTo(sway, 47, sway - 6, 42);
+  ctx.quadraticCurveTo(sway - 13, 30, sway + sway * 0.7, 42 - flameH);
+  ctx.fill();
+  // Inner flame: bright gold, narrower and taller.
   ctx.fillStyle = '#ffd873';
   ctx.beginPath();
-  ctx.moveTo(sway, 40 - flameH);
-  ctx.quadraticCurveTo(sway + 8, 34, sway + 4, 42);
+  ctx.moveTo(sway + sway * 0.5, 42 - flameH * 0.82);
+  ctx.quadraticCurveTo(sway + 8, 32, sway + 4, 42);
   ctx.quadraticCurveTo(sway, 46, sway - 4, 42);
-  ctx.quadraticCurveTo(sway - 8, 34, sway, 40 - flameH);
+  ctx.quadraticCurveTo(sway - 8, 32, sway + sway * 0.5, 42 - flameH * 0.82);
   ctx.fill();
-  ctx.fillStyle = '#fff3c4';
+  ctx.fillStyle = '#fff6d8';
   ctx.beginPath();
-  ctx.ellipse(sway, 38, 3.4, flameH * 0.32, 0, 0, Math.PI * 2);
+  ctx.ellipse(sway, 37, 4.2, flameH * 0.34, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }

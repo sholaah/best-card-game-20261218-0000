@@ -5,11 +5,16 @@
 
 import { VIEW_W, VIEW_H } from './table-renderer.js';
 
-/** Where each hand card sits: a fan along the bottom of the cloth. */
+/**
+ * Where each hand card sits: a fan along the bottom of the cloth.
+ * Centred a touch left of stage centre with a tighter spread, so the
+ * rightmost card never tucks under the ANSWER button (which owns the
+ * cloth from x=920) and the leftmost clears the player's life panel.
+ */
 export function handLayout(count) {
   const positions = [];
-  const spread = Math.min(126, 620 / Math.max(1, count));
-  const startX = VIEW_W / 2 - (spread * (count - 1)) / 2;
+  const spread = Math.min(116, 580 / Math.max(1, count));
+  const startX = 612 - (spread * (count - 1)) / 2;
   for (let i = 0; i < count; i++) {
     const t = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
     positions.push({
